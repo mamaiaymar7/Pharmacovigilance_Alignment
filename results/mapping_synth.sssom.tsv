@@ -1,0 +1,56 @@
+#curie_map:
+#  meddra: https://identifiers.org/meddra/
+#  snomed: http://snomed.info/id/
+#  skos: http://www.w3.org/2004/02/skos/core#
+#  semapv: https://w3id.org/semapv/vocab/
+#mapping_set_id: https://example.org/pharmaalign/mapping-set
+#license: https://creativecommons.org/licenses/by/4.0/
+subject_id	predicate_id	object_id	mapping_justification	confidence
+meddra:10000000	skos:closeMatch	snomed:200000000	semapv:CompositeMatching	0.8354
+meddra:10000001	skos:closeMatch	snomed:200000001	semapv:CompositeMatching	0.9793
+meddra:10000002	skos:closeMatch	snomed:200000002	semapv:CompositeMatching	0.5839
+meddra:10000003	skos:closeMatch	snomed:200000003	semapv:CompositeMatching	0.5998
+meddra:10000004	skos:closeMatch	snomed:200000004	semapv:CompositeMatching	0.9708
+meddra:10000005	skos:closeMatch	snomed:200000005	semapv:CompositeMatching	0.8613
+meddra:10000006	skos:closeMatch	snomed:200000006	semapv:CompositeMatching	0.8762
+meddra:10000008	skos:closeMatch	snomed:200000006	semapv:CompositeMatching	0.4471
+meddra:10000008	skos:closeMatch	snomed:200000008	semapv:CompositeMatching	0.4660
+meddra:10000008	skos:closeMatch	snomed:200000010	semapv:CompositeMatching	0.4845
+meddra:10000008	skos:closeMatch	snomed:300000014	semapv:CompositeMatching	0.4666
+meddra:10000009	skos:closeMatch	snomed:200000009	semapv:CompositeMatching	0.8628
+meddra:10000010	skos:closeMatch	snomed:200000010	semapv:CompositeMatching	0.8146
+meddra:10000011	skos:closeMatch	snomed:200000011	semapv:CompositeMatching	0.6488
+meddra:10000012	skos:closeMatch	snomed:200000012	semapv:CompositeMatching	0.9991
+meddra:10000013	skos:closeMatch	snomed:200000013	semapv:CompositeMatching	0.8181
+meddra:10000014	skos:closeMatch	snomed:200000014	semapv:CompositeMatching	0.6613
+meddra:10000015	skos:closeMatch	snomed:200000015	semapv:CompositeMatching	0.9360
+meddra:10000016	skos:closeMatch	snomed:200000016	semapv:CompositeMatching	0.9021
+meddra:10000017	skos:closeMatch	snomed:200000017	semapv:CompositeMatching	0.8700
+meddra:10000018	skos:closeMatch	snomed:200000018	semapv:CompositeMatching	0.5268
+meddra:10000019	skos:closeMatch	snomed:200000019	semapv:CompositeMatching	0.8530
+meddra:10000020	skos:closeMatch	snomed:200000020	semapv:CompositeMatching	0.6710
+meddra:10000021	skos:closeMatch	snomed:200000021	semapv:CompositeMatching	0.6237
+meddra:10000022	skos:closeMatch	snomed:200000022	semapv:CompositeMatching	0.6680
+meddra:10000023	skos:closeMatch	snomed:200000023	semapv:CompositeMatching	0.8305
+meddra:10000024	skos:closeMatch	snomed:200000024	semapv:CompositeMatching	0.4599
+meddra:10000024	skos:closeMatch	snomed:300000016	semapv:CompositeMatching	0.4651
+meddra:10000025	skos:closeMatch	snomed:200000025	semapv:CompositeMatching	0.8002
+meddra:10000026	skos:closeMatch	snomed:200000026	semapv:CompositeMatching	0.4731
+meddra:10000026	skos:closeMatch	snomed:300000018	semapv:CompositeMatching	0.4765
+meddra:10000027	skos:closeMatch	snomed:200000027	semapv:CompositeMatching	0.8680
+meddra:10000028	skos:closeMatch	snomed:200000028	semapv:CompositeMatching	0.8704
+meddra:10000029	skos:closeMatch	snomed:200000029	semapv:CompositeMatching	0.9297
+meddra:10000030	skos:closeMatch	snomed:200000030	semapv:CompositeMatching	0.8242
+meddra:10000031	skos:closeMatch	snomed:200000031	semapv:CompositeMatching	0.5673
+meddra:10000032	skos:closeMatch	snomed:200000032	semapv:CompositeMatching	0.5589
+meddra:10000033	skos:closeMatch	snomed:200000033	semapv:CompositeMatching	0.9034
+meddra:10000034	skos:closeMatch	snomed:200000034	semapv:CompositeMatching	0.7516
+meddra:10000035	skos:closeMatch	snomed:200000035	semapv:CompositeMatching	0.9276
+meddra:10000036	skos:closeMatch	snomed:200000036	semapv:CompositeMatching	0.7508
+meddra:10000037	skos:closeMatch	snomed:200000037	semapv:CompositeMatching	0.5298
+meddra:10000038	skos:closeMatch	snomed:200000038	semapv:CompositeMatching	0.6440
+meddra:10000039	skos:closeMatch	snomed:200000039	semapv:CompositeMatching	0.8562
+meddra:10000040	skos:closeMatch	snomed:200000040	semapv:CompositeMatching	0.8893
+meddra:10000041	skos:closeMatch	snomed:200000041	semapv:CompositeMatching	0.7456
+meddra:40000001	skos:closeMatch	snomed:200000022	semapv:CompositeMatching	0.4627
+meddra:40000005	skos:closeMatch	snomed:200000015	semapv:CompositeMatching	0.5035

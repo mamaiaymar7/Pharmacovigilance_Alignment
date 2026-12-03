@@ -32,7 +32,7 @@ def test_sim_str_matches_parents(world):
 
 def test_sim_drug_masking_and_cosine():
     a = {"d1": 1.0, "d2": 1.0, "d3": 1.0}
-    assert math.isnan(sim_drug({"d1": 1.0, "d2": 1.0}, a))        # < 3 drugs -> undefined
+    assert math.isnan(sim_drug({"d1": 1.0, "d2": 1.0}, a))
     assert math.isnan(sim_drug(None, a))
     assert abs(sim_drug(a, dict(a)) - 1.0) < 1e-9
     assert sim_drug(a, {"x1": 1.0, "x2": 1.0, "x3": 1.0}) == 0.0

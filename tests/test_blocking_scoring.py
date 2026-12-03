@@ -4,7 +4,7 @@ from pharmaalign.scoring import decide, normalize_weights, one_to_one, score
 
 
 def test_blocking_recall_target(prepared):
-    assert prepared.blocking_recall >= 0.98          # target stated in Section 3.4 of the article
+    assert prepared.blocking_recall >= 0.98
 
 
 def test_feature_table_shapes(prepared):
@@ -12,7 +12,7 @@ def test_feature_table_shapes(prepared):
     n = len(ft)
     assert ft.sem.shape == (n, 3) and ft.lex.shape == (n,) and ft.drug.shape == (n,)
     assert np.all((ft.lex >= 0) & (ft.lex <= 1))
-    assert np.all(np.diff(np.unique(ft.src, return_inverse=True)[1]) >= 0)   # sorted by source (needed for reduceat)
+    assert np.all(np.diff(np.unique(ft.src, return_inverse=True)[1]) >= 0)
 
 
 def test_weights_simplex():
@@ -28,15 +28,13 @@ def test_masked_drug_weight_is_renormalised(prepared):
     masked = np.isnan(ft.drug)
     assert masked.any()
     i = np.where(masked)[0][0]
-    expect = (ft.lex[i] + ft.str_[i] + ft.sem[i, 1]) / 3
-    assert abs(s[i] - expect) < 1e-9
+    assert abs(s[i] - (ft.lex[i] + ft.str_[i] + ft.sem[i, 1]) / 3) < 1e-9
 
 
-def test_decide_top1_always_kept_when_above_tau(prepared):
+def test_decide_keeps_top_candidate_of_every_pt(prepared):
     ft = prepared.ft
-    s = score(ft, [0.4, 0.2, 0.3, 0.1], k=2)
-    keep = decide(ft, s, tau=0.0)
-    assert len(set(ft.src[keep])) == len(set(ft.src))   # every PT has at least its top candidate
+    keep = decide(ft, score(ft, [0.4, 0.2, 0.3, 0.1], k=2), tau=0.0)
+    assert len(set(ft.src[keep])) == len(set(ft.src))
 
 
 def test_one_to_one_variant(prepared):

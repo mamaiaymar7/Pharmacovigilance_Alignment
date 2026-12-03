@@ -1,47 +1,51 @@
 # PharmaAlign test bench (MedDRA - SNOMED CT - DrugBank)
 
+## Layout
+```
+pharmaalign_lab/
+  pharmaalign/   core package (model, text, loaders, blocking, features, graphsage, scoring, ga, metrics, sssom, pipeline, synthetic, sources)
+  scripts/       run_experiment.py, run_ablation.py, download_public_data.py, prepare_real_data.py
+  tests/         pytest suite (synthetic data, no licence needed) + optional real-data tests
+  data/          YOUR raw downloads (SnomedCT*.zip, meddra_all_se.tsv.gz, MedDRA...) - extracted into data/snomed, data/meddra
+  results/       RESULTATS.md, ablation_synthetic.json, mapping_synth.sssom.tsv
+```
+
 ## Quick start (Windows, VS Code)
 ```
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-pytest                                   # 22 tests on synthetic data, no licence needed
+pytest                                       # synthetic tests
 python scripts/run_experiment.py --synthetic
+python scripts/run_ablation.py               # writes results/ablation_synthetic.json
 ```
-In VS Code: Ctrl+Shift+P -> "Python: Select Interpreter" (.venv) -> Testing panel (flask icon) -> run.
+VS Code: Ctrl+Shift+P -> "Python: Select Interpreter" (.venv) -> Testing panel (flask icon).
 
-## Data sources
-| Resource (article section) | Link | Access |
-|---|---|---|
-| MedDRA ASCII (3.3) | https://www.meddra.org | Subscription; check academic / low-income eligibility |
-| SNOMED CT International RF2 (3.3) | https://www.nlm.nih.gov/healthit/snomedct/international.html , https://mlds.ihtsdotools.org | Free affiliate licence (UMLS account) |
-| UMLS Metathesaurus: MRCONSO/MRREL/MRSTY (3.3) | https://www.nlm.nih.gov/research/umls/licensedcontent/umlsknowledgesources.html | Free licence |
-| DrugBank XML (3.3) | https://go.drugbank.com/releases | Free academic licence, request needed |
-| SIDER 4.1 (3.5) | http://sideeffects.embl.de/download/ , https://zenodo.org/records/7877720 | Open (academic) |
-| FAERS (3.3, 4.7) | https://open.fda.gov/data/downloads/ , FDA quarterly files page | Open |
-| TAC 2017 ADR (4.7) | https://bionlp.nlm.nih.gov/tac2017adversereactions/ ; SPL-ADR-200db: doi 10.1038/sdata.2018.1 | Open |
-| n2c2 2018 track 2 (4.7) | https://portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/ | Data use agreement |
-| OAEI LargeBio (4.2) | https://www.cs.ox.ac.uk/isg/projects/SEALS/oaei/ ; https://oaei.ontologymatching.org | Open |
-| MELT (4.2, 4.3) | https://github.com/dwslab/melt | Open |
-| OHDSI Athena vocabularies (MedDRA, SNOMED, RxNorm, ATC) | https://athena.ohdsi.org | Free account; MedDRA needs licence |
-| RxNorm (3.1) | https://www.nlm.nih.gov/research/umls/rxnorm/docs/rxnormfiles.html | Free |
-| ATC | https://www.whocc.no/atc_ddd_index/ | Open lookup |
-| OMOP / EU-ADR reference sets (4.7) | https://github.com/OHDSI/MethodEvaluation (OMOP set); EU-ADR: Coloma et al. 2013 | Verify exact files |
-| SapBERT (3.4, 3.7) | https://huggingface.co/cambridgeltl/SapBERT-from-PubMedBERT-fulltext | Open |
-| BioPortal (2.3 gap check) | https://bioportal.bioontology.org | Free account |
-| SSSOM (3.10) | https://mapping-commons.github.io/sssom/ | Spec |
+## Real data (put the files in data/)
+```
+python scripts/download_public_data.py --fetch     # SIDER -> data/
+# save SnomedCT_USEditionRF2_...zip (UMLS login) in data/ ; MedDRA zip or MedAscii folder too, when you have it
+python scripts/prepare_real_data.py --run-tests    # extracts, counts, writes data/.env, runs pytest -m realdata
+```
+Only the SNOMED snapshot description/relationship files are extracted (the Full/Delta folders are skipped).
+For a four-column `meddra.tsv` export (UMLS CUI, type, MedDRA id, label), the hybrid smoke test can load its PT rows directly:
+```
+$env:PHARMAALIGN_DATA_DIR = "C:\path\to\data"
+$env:SNOMED_DIR = $env:PHARMAALIGN_DATA_DIR
+$env:SIDER_FILE = Join-Path $env:PHARMAALIGN_DATA_DIR "meddra_all_se.tsv.gz"
+pytest -m realdata
+```
+This TSV contains no MedDRA hierarchy, so hierarchy-based structural features are unavailable for that input.
+The full GA experiment auto-loads these sources from `--data-dir`, but also requires a gold alignment TSV:
+```
+python scripts/run_experiment.py --data-dir "C:\path\to\data" --gold "C:\path\to\gold.tsv"
+```
+Where to download everything: `python scripts/download_public_data.py` (list) or `pharmaalign/sources.py`.
 
-## Real-data tests
-```
-set MEDDRA_DIR=D:\meddra\MedAscii
-set SNOMED_DIR=D:\SnomedCT_InternationalRF2
-set SIDER_FILE=D:\data\meddra_all_se.tsv.gz
-pytest -m realdata -v
-```
 Gold file format: TSV with header `meddra_id<TAB>snomed_id` (1:n allowed).
-SNOMED-side drug edges (Section 3.5 ii): TSV `sctid<TAB>drugbank_id`, produced by your own entity linker.
+SNOMED-side drug edges (article 3.5 ii): TSV `sctid<TAB>drugbank_id`, produced by your own entity linker.
 
-## Replace the stand-ins for the full system
-- `graphsage.py` is a parameter-free stand-in: provide your trained embeddings as {k: matrix}.
-- `features.sim_lex` uses trigram/Jaccard: swap in SapBERT cosine.
-- `blocking.py` is TF-IDF only: add SapBERT/FAISS neighbours and the learned SOC compatibility table.
+## Stand-ins to replace for the full system
+- `graphsage.py`: parameter-free stand-in; provide your trained embeddings as {k: matrix}.
+- `features.sim_lex`: trigram/Jaccard; swap in SapBERT cosine.
+- `blocking.py`: TF-IDF only; add SapBERT/FAISS neighbours and the learned SOC compatibility table.

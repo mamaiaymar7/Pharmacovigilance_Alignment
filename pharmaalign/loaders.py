@@ -15,15 +15,6 @@ import pandas as pd
 
 from .model import Concept, Terminology
 from .text import normalize
-from pathlib import Path
-
-# Définissez le dossier comme un objet Path
-directory = Path("/c:/Users/Lenovo/Desktop/PharmaAlign Article/Datas")
-
-# Plus besoin de lambda, vous utilisez l'opérateur "/" pour joindre les chemins
-chemin_complet = directory / "fichier.txt"
-
-print(chemin_complet)
 
 IS_A = "116680003"
 FSN = "900000000000003001"
@@ -61,13 +52,25 @@ def load_meddra(directory: str) -> Terminology:
     return t
 
 
+def load_meddra_pt_tsv(path: str) -> Terminology:
+    """Reads PT rows from a four-column UMLS/MedDRA TSV: CUI, type, MedDRA id, label."""
+    df = pd.read_csv(path, sep="\t", header=None, dtype=str, usecols=[1, 2, 3])
+    df = df[df[1] == "PT"]
+    t = Terminology("MedDRA")
+    for cid, label in zip(df[2], df[3]):
+        t.add(Concept(cid, label, kind="PT"))
+    return t
+
+
 def load_snomed_rf2(directory: str, tags=("finding", "disorder")) -> Terminology:
     """Reads sct2_Description_Snapshot-en and sct2_Relationship_Snapshot (is-a only)."""
     desc = glob.glob(os.path.join(directory, "**", "sct2_Description_Snapshot-en*.txt"), recursive=True)
     rel = glob.glob(os.path.join(directory, "**", "sct2_Relationship_Snapshot*.txt"), recursive=True)
     if not desc or not rel:
         raise FileNotFoundError("RF2 snapshot description/relationship files not found")
-    d = pd.read_csv(desc[0], sep="\t", dtype=str, quoting=3)
+    # The US Edition zip holds the International (INT) AND the US-extension files: read them all.
+    d = pd.concat([pd.read_csv(f, sep="\t", dtype=str, quoting=3) for f in sorted(desc)], ignore_index=True)
+    d = d.drop_duplicates(subset="id", keep="last")
     d = d[d["active"] == "1"]
     tag_re = re.compile(r"\(([^()]+)\)\s*$")
     t = Terminology("SNOMED CT")
@@ -85,7 +88,8 @@ def load_snomed_rf2(directory: str, tags=("finding", "disorder")) -> Terminology
         names = syn_map.get(cid, [])
         t.add(Concept(cid, names[0] if names else label,
                       synonyms=(names[1:] + [label]) if names else [], kind="finding"))
-    r = pd.read_csv(rel[0], sep="\t", dtype=str, quoting=3)
+    r = pd.concat([pd.read_csv(f, sep="\t", dtype=str, quoting=3) for f in sorted(rel)], ignore_index=True)
+    r = r.drop_duplicates(subset="id", keep="last")
     r = r[(r["active"] == "1") & (r["typeId"] == IS_A)]
     for s, dst in zip(r["sourceId"], r["destinationId"]):
         if s in t.concepts and dst in t.concepts:
